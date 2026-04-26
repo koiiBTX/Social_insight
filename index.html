@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bulliontex — Social Media Analytics Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      /* Enhanced Pastel Colors - Deeper & More Vibrant */
+      --blue: #6BA3D4;
+      --pink: #E8729B;
+      --mint: #4DB8A8;
+      --blue-mid: #3D7FB8;
+      --pink-mid: #D63B6B;
+      --mint-mid: #1F9B8B;
+      --amber: #F4B860;
+      
+      /* Text & Background */
+      --text: #2C3E50;
+      --muted: #7F8C8D;
+      --bg: #FFFFFF;
+      --bg2: #F5F7FA;
+      --border: #E8EEF3;
+      
+      /* Font Family */
+      --font-display: 'Poppins', sans-serif;
+      --font-body: 'Inter', sans-serif;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: linear-gradient(135deg, #F8FAFC 0%, #EFF3F8 100%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .dash {
+      font-family: var(--font-body);
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+
+    /* Header */
+    .header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 2px solid var(--border);
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.5px;
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    .period-badge {
+      background: linear-gradient(135deg, var(--blue) 0%, var(--blue-mid) 100%);
+      color: white;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(107, 163, 212, 0.2);
+    }
+
+    /* Navigation Tabs */
+    .section-label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 2rem 0 1rem;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 2rem;
+      background: var(--bg2);
+      border-radius: 12px;
+      padding: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-tab {
+      flex: 1;
+      min-width: 120px;
+      padding: 10px 16px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      font-family: var(--font-display);
+    }
+
+    .nav-tab:hover {
+      background: rgba(107, 163, 212, 0.1);
+      color: var(--blue);
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(135deg, var(--blue) 0%, var(--blue-mid) 100%);
+      color: white;
+      box-shadow: 0 4px 12px rgba(107, 163, 212, 0.25);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 2rem;
+    }
+
+    .kpi-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      transition: all 0.3s ease;
+    }
+
+    .kpi-card:hover {
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      transform: translateY(-2px);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .kpi-val {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1;
+      font-family: var(--font-display);
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    /* Chart Card */
+    .chart-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      transition: all 0.3s ease;
+    }
+
+    .chart-card:hover {
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    .chart-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 1rem;
+      font-family: var(--font-display);
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .legend-sq {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+    }
+
+    /* Two Column Layout */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    /* Table */
+    .content-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .content-table th {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: left;
+      padding: 12px 8px;
+      border-bottom: 2px solid var(--border);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: var(--bg2);
+    }
+
+    .content-table td {
+      padding: 14px 8px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      vertical-align: middle;
+    }
+
+    .content-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: var(--font-display);
+    }
+
+    .rank-1 { background: linear-gradient(135deg, #F4B860 0%, #E8A840 100%); color: white; box-shadow: 0 4px 12px rgba(244, 184, 96, 0.3); }
+    .rank-2 { background: linear-gradient(135deg, #C0C0C0 0%, #A8A8A8 100%); color: white; }
+    .rank-3 { background: linear-gradient(135deg, #E8B89B 0%, #D89B7B 100%); color: white; }
+    .rank-n { background: var(--bg2); color: var(--muted); }
+
+    /* Progress Bar */
+    .bar-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bar-bg {
+      flex: 1;
+      height: 8px;
+      background: var(--bg2);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+
+    /* Platform Compare */
+    .platform-compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .plat-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .plat-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .plat-accent {
+      width: 4px;
+      border-radius: 2px;
+      height: 24px;
+    }
+
+    .plat-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      font-family: var(--font-display);
+    }
+
+    .plat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .plat-row:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .plat-metric-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .plat-metric-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      font-family: var(--font-display);
+    }
+
+    /* Insight Box */
+    .insight-box {
+      border-left: 4px solid;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      border-radius: 8px;
+      background: var(--bg2);
+      transition: all 0.3s ease;
+    }
+
+    .insight-box:hover {
+      transform: translateX(4px);
+    }
+
+    .insight-box.good { border-color: var(--mint-mid); background: rgba(31, 155, 139, 0.05); }
+    .insight-box.warn { border-color: #E67E22; background: rgba(230, 126, 34, 0.05); }
+    .insight-box.info { border-color: var(--blue-mid); background: rgba(61, 127, 184, 0.05); }
+
+    .insight-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+      font-family: var(--font-display);
+    }
+
+    .insight-body {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* Page Display */
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Type Pills - Buttons Style */
+    .type-pill {
+      display: inline-block;
+      font-size: 11px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: none;
+      font-family: var(--font-display);
+    }
+
+    .type-pill:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .pill-reels { background: linear-gradient(135deg, #D8A5E8 0%, #C88FD8 100%); color: white; }
+    .pill-post { background: linear-gradient(135deg, var(--blue) 0%, var(--blue-mid) 100%); color: white; }
+    .pill-vdo { background: linear-gradient(135deg, var(--mint) 0%, var(--mint-mid) 100%); color: white; }
+    .pill-tiktok { background: linear-gradient(135deg, var(--pink) 0%, var(--pink-mid) 100%); color: white; }
+
+    /* Link Button Style */
+    .link-btn {
+      display: inline-block;
+      padding: 8px 16px;
+      background: linear-gradient(135deg, var(--blue) 0%, var(--blue-mid) 100%);
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      border: none;
+      font-family: var(--font-display);
+    }
+
+    .link-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(107, 163, 212, 0.3);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .dash {
+        padding: 1.5rem 1rem;
+      }
+
+      .header-bar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+
+      .brand-title {
+        font-size: 20px;
+      }
+
+      .period-badge {
+        align-self: flex-start;
+      }
+
+      .nav-tabs {
+        width: 100%;
+      }
+
+      .nav-tab {
+        flex: 1;
+        min-width: 80px;
+        padding: 8px 12px;
+        font-size: 12px;
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 12px;
+      }
+
+      .kpi-card {
+        padding: 16px;
+      }
+
+      .kpi-val {
+        font-size: 22px;
+      }
+
+      .chart-card {
+        padding: 16px;
+      }
+
+      .chart-title {
+        font-size: 14px;
+      }
+
+      .platform-compare {
+        grid-template-columns: 1fr;
+      }
+
+      .content-table {
+        font-size: 12px;
+      }
+
+      .content-table th,
+      .content-table td {
+        padding: 10px 6px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .dash {
+        padding: 1rem;
+      }
+
+      .brand-title {
+        font-size: 18px;
+      }
+
+      .nav-tabs {
+        gap: 4px;
+      }
+
+      .nav-tab {
+        padding: 6px 10px;
+        font-size: 11px;
+      }
+
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .kpi-val {
+        font-size: 20px;
+      }
+
+      .chart-card {
+        padding: 12px;
+      }
+
+      .chart-title {
+        font-size: 13px;
+      }
+
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+
+      .content-table {
+        font-size: 11px;
+      }
+
+      .content-table th,
+      .content-table td {
+        padding: 8px 4px;
+      }
+
+      .rank-badge {
+        width: 24px;
+        height: 24px;
+        font-size: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<h2 class="sr-only">แดชบอร์ดวิเคราะห์ประสิทธิภาพ Social Media Organic — Bulliontex ร้านผ้า (กุมภาพันธ์–เมษายน 2026)</h2>
+
+<div class="dash">
+  <div class="header-bar">
+    <div>
+      <div class="brand-title">Bulliontex — Social Media Analytics</div>
+      <div class="brand-sub">Organic Reach · ไม่มีโฆษณา · ผ้าม้วนนำเข้า</div>
+    </div>
+    <div class="period-badge">กุมภาพันธ์ – เมษายน 2026</div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('overview',this)">ภาพรวม</button>
+    <button class="nav-tab" onclick="showPage('platform',this)">เปรียบเทียบแพลตฟอร์ม</button>
+    <button class="nav-tab" onclick="showPage('content',this)">ประสิทธิภาพเนื้อหา</button>
+    <button class="nav-tab" onclick="showPage('insights',this)">ข้อมูลเชิงลึก</button>
+  </div>
+
+  <!-- PAGE 1: OVERVIEW -->
+  <div id="page-overview" class="page active">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">โพสต์ทั้งหมด</div>
+        <div class="kpi-val">125</div>
+        <div class="kpi-sub">4 แพลตฟอร์ม</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">การเข้าถึงรวม</div>
+        <div class="kpi-val">93,156</div>
+        <div class="kpi-sub">Organic ล้วน</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Engagement rate สูงสุด</div>
+        <div class="kpi-val" style="color:#1F9B8B">4.57%</div>
+        <div class="kpi-sub">Instagram</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Engagement รวม</div>
+        <div class="kpi-val">1,723</div>
+        <div class="kpi-sub">ไลค์+คอมเมนต์+แชร์</div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">การเข้าถึงรวมต่อแพลตฟอร์ม (Organic Reach)</div>
+      <div class="chart-legend">
+        <div class="legend-item"><div class="legend-sq" style="background:#6BA3D4"></div>Facebook Posts</div>
+        <div class="legend-item"><div class="legend-sq" style="background:#4DB8A8"></div>Facebook Video/Reels</div>
+        <div class="legend-item"><div class="legend-sq" style="background:#E8729B"></div>Instagram</div>
+        <div class="legend-item"><div class="legend-sq" style="background:#F4B860"></div>TikTok</div>
+      </div>
+      <div style="position:relative;width:100%;height:240px;">
+        <canvas id="reachChart" role="img" aria-label="แผนภูมิแท่งแสดงการเข้าถึงรวมต่อแพลตฟอร์ม: Facebook Posts 29,708, Facebook Video 22,068, Instagram 22,302, TikTok 19,078">Facebook Posts: 29,708 | FB Video: 22,068 | Instagram: 22,302 | TikTok: 19,078</canvas>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="chart-card">
+        <div class="chart-title">อัตรา Engagement (%)</div>
+        <div style="position:relative;width:100%;height:200px;">
+          <canvas id="engChart" role="img" aria-label="Instagram 4.57%, Facebook Posts 0.60%, Facebook Video 0.57%, TikTok 0.55%">IG: 4.57% | FB Post: 0.60% | FB VDO: 0.57% | TT: 0.55%</canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">จำนวนโพสต์ต่อเดือน</div>
+        <div style="position:relative;width:100%;height:200px;">
+          <canvas id="monthChart" role="img" aria-label="February: 3, March: 67, April: 55">กุมภาพันธ์: 3 | มีนาคม: 67 | เมษายน: 55</canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Avg Reach ต่อโพสต์ต่อแพลตฟอร์ม</div>
+      <div style="display:flex;flex-direction:column;gap:14px;margin-top:12px;">
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:13px;color:var(--muted);font-weight:600">Facebook Posts</span><span style="font-size:13px;font-weight:700;color:var(--text)">874/โพสต์</span></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:100%;background:#6BA3D4"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:13px;color:var(--muted);font-weight:600">Instagram</span><span style="font-size:13px;font-weight:700;color:var(--text)">826/โพสต์</span></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:94%;background:#E8729B"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:13px;color:var(--muted);font-weight:600">Facebook Video/Reels</span><span style="font-size:13px;font-weight:700;color:var(--text)">669/โพสต์</span></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:77%;background:#4DB8A8"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:13px;color:var(--muted);font-weight:600">TikTok</span><span style="font-size:13px;font-weight:700;color:var(--text)">615/โพสต์</span></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:70%;background:#F4B860"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: PLATFORM COMPARE -->
+  <div id="page-platform" class="page">
+    <div class="platform-compare" style="margin-bottom:20px;">
+      <div class="plat-card">
+        <div class="plat-header"><div class="plat-accent" style="background:#6BA3D4"></div><div class="plat-name">Facebook Posts</div></div>
+        <div class="plat-row"><div class="plat-metric-label">โพสต์</div><div class="plat-metric-val">34</div></div>
+        <div class="plat-row"><div class="plat-metric-label">Reach รวม</div><div class="plat-metric-val">29,708</div></div>
+        <div class="plat-row"><div class="plat-metric-label">Avg Reach</div><div class="plat-metric-val">874</div></div>
+        <div class="plat-row"><div class="plat-metric-label">Eng Rate</div><div class="plat-metric-val">0.60%</div></div>
+        <div class="plat-row"><div class="plat-metric-label">Content ที่ดีที่สุด</div><div class="plat-metric-val" style="font-size:12px">Lyocell/Linen</div></div>
+      </div>
+      <div class="plat-card">
+        <div class="plat-header"><div class="plat-accent" style="background:#E8729B"></div><div class="plat-name">Instagram</div></div>
+        <div class="plat-row"><div class="plat-metric-label">โพสต์</div><div class="plat-metric-val">27</div></div>
+        <div class="plat-row"><div class="plat-metric-label">Reach รวม</div><div class="plat-metric-val">22,302</div></div>
+        <div class="plat-row"><div class="plat-metric-label">Avg Reach</div><div class="plat-metric-val">826</div></div>
+        <div class="plat-row"><div class="plat-metric-label">Eng Rate</div><div class="plat-metric-val">4.57%</div></div>
+        <div class="plat-row"><div class="plat-metric-label">Content ที่ดีที่สุด</div><div class="plat-metric-val" style="font-size:12px">Color Hunting</div></div>
+      </div>
+      <div class="plat-card">
+        <div class="plat-header"><div class="plat-accent" style="background:#F4B860"></div><div class="plat-name">TikTok</div></div>
+        <div class="plat-row"><div class="plat-metric-label">โพสต์</div><div class="plat-metric-val">31</div></div>
+        <div class="plat-row"><div class="plat-metric-label">Reach รวม</div><div class="plat-metric-val">19,078</div></div>
+        <div class="plat-row"><div class="plat-metric-label">Avg Reach</div><div class="plat-metric-val">615</div></div>
+        <div class="plat-row"><div class="plat-metric-label">Eng Rate</div><div class="plat-metric-val">0.55%</div></div>
+        <div class="plat-row"><div class="plat-metric-label">Content ที่ดีที่สุด</div><div class="plat-metric-val" style="font-size:12px">รีไซเคิล/Remeet</div></div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">เปรียบเทียบ Engagement Rate ต่อแพลตฟอร์ม (%)</div>
+      <div style="position:relative;width:100%;height:240px;">
+        <canvas id="engComparChart" role="img" aria-label="Engagement rate: IG 4.57%, FB Post 0.60%, FB VDO 0.57%, TikTok 0.55%">IG: 4.57%, FB Post: 0.60%, FB VDO: 0.57%, TikTok: 0.55%</canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">ประเภทเนื้อหาต่อแพลตฟอร์ม</div>
+      <div style="margin-top:12px;">
+        <div style="margin-bottom:16px;">
+          <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:8px;">Facebook Posts (34 โพสต์)</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="type-pill pill-vdo">วิดีโอ/Reels 22</span>
+            <span class="type-pill pill-post">รูปภาพ 10</span>
+            <span class="type-pill" style="background:var(--bg2);color:var(--muted)">ลิงก์ 2</span>
+          </div>
+        </div>
+        <div style="margin-bottom:16px;">
+          <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:8px;">Instagram (27 โพสต์)</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="type-pill pill-reels">Reels 18</span>
+            <span class="type-pill pill-post">ภาพสไลด์ 8</span>
+            <span class="type-pill" style="background:var(--bg2);color:var(--muted)">รูปภาพ 1</span>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:8px;">TikTok (31 โพสต์)</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="type-pill pill-tiktok">วิดีโอสั้น 31</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Avg Watch Time (วินาที) — Facebook Video</div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:12px;">
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:13px;color:var(--muted);font-weight:600">Activewear/Sport content</span><span style="font-size:13px;font-weight:700;color:var(--text)">9.95 วิ</span></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:100%;background:#4DB8A8"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:13px;color:var(--muted);font-weight:600">รีไซเคิล/Remeet</span><span style="font-size:13px;font-weight:700;color:var(--text)">6.8 วิ</span></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:68%;background:#4DB8A8"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:13px;color:var(--muted);font-weight:600">Lyocell/Linen</span><span style="font-size:13px;font-weight:700;color:var(--text)">5.5 วิ</span></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:55%;background:#4DB8A8"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:13px;color:var(--muted);font-weight:600">ทั่วไป/อื่นๆ</span><span style="font-size:13px;font-weight:700;color:var(--text)">4.1 วิ</span></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:41%;background:#4DB8A8"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 3: CONTENT PERFORMANCE -->
+  <div id="page-content" class="page">
+    <div class="chart-card">
+      <div class="chart-title">ประสิทธิภาพตามประเภทผ้า — Avg Reach ต่อโพสต์</div>
+      <div class="chart-legend">
+        <div class="legend-item"><div class="legend-sq" style="background:#6BA3D4"></div>FB Posts</div>
+        <div class="legend-item"><div class="legend-sq" style="background:#E8729B"></div>Instagram</div>
+        <div class="legend-item"><div class="legend-sq" style="background:#F4B860"></div>TikTok</div>
+      </div>
+      <div style="position:relative;width:100%;height:280px;">
+        <canvas id="fabricChart" role="img" aria-label="ผ้าแต่ละประเภทเทียบกับ avg reach ต่อแพลตฟอร์ม">Fabric performance by platform</canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Top 5 โพสต์ Instagram (Engagement Rate สูงสุด)</div>
+      <table class="content-table">
+        <tr>
+          <th style="width:40px">#</th>
+          <th>เนื้อหา</th>
+          <th style="text-align:center">ประเภท</th>
+          <th style="text-align:right">Reach</th>
+          <th style="text-align:right">Eng%</th>
+        </tr>
+        <tr>
+          <td><span class="rank-badge rank-1">1</span></td>
+          <td style="font-size:12px">Color hunting in fabric — ตามหาเฉดที่ชอบ</td>
+          <td style="text-align:center"><span class="type-pill pill-post" style="font-size:10px">สไลด์</span></td>
+          <td style="text-align:right;font-size:12px">275</td>
+          <td style="text-align:right;font-size:12px;font-weight:700;color:#1F9B8B">9.8%</td>
+        </tr>
+        <tr>
+          <td><span class="rank-badge rank-2">2</span></td>
+          <td style="font-size:12px">ดอกบัว → ผ้า Jacquard รางวัล DEmark 2025</td>
+          <td style="text-align:center"><span class="type-pill pill-reels">Reels</span></td>
+          <td style="text-align:right;font-size:12px">3,036</td>
+          <td style="text-align:right;font-size:12px;font-weight:700;color:#1F9B8B">9.0%</td>
+        </tr>
+        <tr>
+          <td><span class="rank-badge rank-3">3</span></td>
+          <td style="font-size:12px">เยื่อไม้ → เส้นใย → ผืนผ้า Lyocell (Story)</td>
+          <td style="text-align:center"><span class="type-pill pill-reels">Reels</span></td>
+          <td style="text-align:right;font-size:12px">2,871</td>
+          <td style="text-align:right;font-size:12px;font-weight:700;color:#1F9B8B">8.1%</td>
+        </tr>
+        <tr>
+          <td><span class="rank-badge rank-n">4</span></td>
+          <td style="font-size:12px">Lyocell Linen — Soft, polished, made for summer</td>
+          <td style="text-align:center"><span class="type-pill pill-post" style="font-size:10px">สไลด์</span></td>
+          <td style="text-align:right;font-size:12px">249</td>
+          <td style="text-align:right;font-size:12px;font-weight:700">8.0%</td>
+        </tr>
+        <tr>
+          <td><span class="rank-badge rank-n">5</span></td>
+          <td style="font-size:12px">ประกาศรับสมัครงาน Graphic Designer</td>
+          <td style="text-align:center"><span class="type-pill pill-reels">Reels</span></td>
+          <td style="text-align:right;font-size:12px">983</td>
+          <td style="text-align:right;font-size:12px;font-weight:700">7.0%</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Top 5 TikTok (Reach สูงสุด)</div>
+      <table class="content-table">
+        <tr>
+          <th style="width:40px">#</th>
+          <th>เนื้อหา</th>
+          <th style="text-align:right">Reach</th>
+          <th style="text-align:right">Eng</th>
+          <th style="text-align:right">วันที่</th>
+        </tr>
+        <tr>
+          <td><span class="rank-badge rank-1">1</span></td>
+          <td style="font-size:12px">Recycle ไม่ใช่แค่เทรนด์ แต่คืออนาคตสิ่งทอ</td>
+          <td style="text-align:right;font-size:12px">2,210</td>
+          <td style="text-align:right;font-size:12px">13</td>
+          <td style="text-align:right;font-size:11px;color:var(--muted)">5 มี.ค.</td>
+        </tr>
+        <tr>
+          <td><span class="rank-badge rank-2">2</span></td>
+          <td style="font-size:12px">ผ้าที่ดีสำหรับเมืองร้อน ระบายอากาศ แห้งไว</td>
+          <td style="text-align:right;font-size:12px">1,707</td>
+          <td style="text-align:right;font-size:12px">3</td>
+          <td style="text-align:right;font-size:11px;color:var(--muted)">15 มี.ค.</td>
+        </tr>
+        <tr>
+          <td><span class="rank-badge rank-3">3</span></td>
+          <td style="font-size:12px">(ชื่อไม่ระบุ — เนื้อหา Activewear)</td>
+          <td style="text-align:right;font-size:12px">1,552</td>
+          <td style="text-align:right;font-size:12px">14</td>
+          <td style="text-align:right;font-size:11px;color:var(--muted)">10 เม.ย.</td>
+        </tr>
+        <tr>
+          <td><span class="rank-badge rank-n">4</span></td>
+          <td style="font-size:12px">(ชื่อไม่ระบุ — เนื้อหา Lyocell)</td>
+          <td style="text-align:right;font-size:12px">1,474</td>
+          <td style="text-align:right;font-size:12px">9</td>
+          <td style="text-align:right;font-size:11px;color:var(--muted)">6 เม.ย.</td>
+        </tr>
+        <tr>
+          <td><span class="rank-badge rank-n">5</span></td>
+          <td style="font-size:12px">Lyocell Linen ที่ Designer รุ่นใหม่กำลังสนใจ</td>
+          <td style="text-align:right;font-size:12px">1,273</td>
+          <td style="text-align:right;font-size:12px">9</td>
+          <td style="text-align:right;font-size:11px;color:var(--muted)">12 มี.ค.</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Engagement รวมตามหมวดผ้า — Instagram (ดีที่สุด)</div>
+      <div style="position:relative;width:100%;height:200px;">
+        <canvas id="fabricEngChart" role="img" aria-label="Fabric engagement on Instagram: Lyocell/Linen 7,060 avg, Recycle/Remeet 5,111, Activewear 1,536">Fabric IG engagement</canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 4: INSIGHTS -->
+  <div id="page-insights" class="page">
+    <div class="section-label">สรุปผลการวิเคราะห์ — สำหรับการตัดสินใจ</div>
+
+    <div class="insight-box good">
+      <div class="insight-title">✓ Instagram คือแพลตฟอร์ม Engagement สูงสุด</div>
+      <div class="insight-body">อัตรา Engagement 4.57% สูงกว่า Facebook และ TikTok กว่า 7-8 เท่า แม้ว่า Reach รวมจะน้อยกว่า Facebook Reels IG เหมาะสำหรับสร้าง Brand Loyalty และกลุ่มลูกค้าที่ต้องการข้อมูลลึก</div>
+    </div>
+
+    <div class="insight-box good">
+      <div class="insight-title">✓ ผ้ารีไซเคิล (Recycle/Remeet) ดึงดูด Reach ได้มากที่สุด</div>
+      <div class="insight-body">บน TikTok: avg reach 1,014 | บน Facebook: avg 900 | บน Instagram: avg 1,022 — สูงสุดในทุกแพลตฟอร์ม เนื้อหาด้านความยั่งยืนและ Eco-friendly เชื่อมโยงกับ Trend ระดับโลก ควรเพิ่มความถี่และความลึกของเนื้อหากลุ่มนี้</div>
+    </div>
+
+    <div class="insight-box good">
+      <div class="insight-title">✓ Lyocell/Linen คือ "ผ้า Premium" ที่ดึง Engagement IG ได้ดีที่สุด</div>
+      <div class="insight-body">กลุ่ม Lyocell/Linen มี avg reach 940 บน IG และ Engagement rate สูงสุดถึง 9.8% (Color hunting post) — กลุ่มลูกค้าที่ตามผ้านี้มักเป็น Designer/Maker ที่มีกำลังซื้อสูง ควรทำ Content ชุดผ้าพรีเมียมนี้อย่างต่อเนื่อง</div>
+    </div>
+
+    <div class="insight-box info">
+      <div class="insight-title">ℹ Facebook Posts มี Reach รวมสูงสุด (29,708) แต่ Engagement ต่ำ</div>
+      <div class="insight-body">Facebook ยังคงเป็นช่องทางกระจาย Awareness แต่ไม่ได้กระตุ้น Interaction ดีพอ ควรใช้ Facebook สำหรับ "Top of Funnel" — สร้างการรับรู้แบรนด์และดึงคนมาที่ IG หรือเว็บไซต์</div>
+    </div>
+
+    <div class="insight-box warn">
+      <div class="insight-title">⚠ TikTok ยังมีศักยภาพที่ยังไม่ถูกดึงออกมา</div>
+      <div class="insight-body">TikTok มี avg reach ต่ำสุด (615) แต่โพสต์ Recycle ที่ดีที่สุดทำ reach ถึง 2,210 — ต่างกัน 3.6 เท่า แสดงว่า Algorithm TikTok ตอบสนองต่อ Content บางประเภทมาก ควรทดลอง Format "Education + Entertainment" เรื่องผ้ามากขึ้น</div>
+    </div>
+
+    <div class="insight-box info">
+      <div class="insight-title">ℹ Reels / วิดีโอสั้นคือรูปแบบที่ดีที่สุดบน Instagram</div>
+      <div class="insight-body">จาก 27 โพสต์ IG: Reels 18 โพสต์ครองทั้ง Reach และ Engagement — top 3 IG posts ทั้งหมดเป็น Reels หรือสไลด์ ควรลดการทำรูปภาพเดี่ยว และเพิ่มสัดส่วน Reels + Carousel ให้มากกว่า 75% ของเนื้อหาทั้งหมด</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const chartDefaults = {
+    responsive: true,
+    maintainAspectRatio: false,
+    font: { family: "'Poppins', sans-serif", size: 12 },
+    color: '#7F8C8D'
+  };
+
+  function showPage(pageId, button) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + pageId).classList.add('active');
+    document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+    button.classList.add('active');
+  }
+
+  new Chart(document.getElementById('reachChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Facebook Posts', 'FB Video/Reels', 'Instagram', 'TikTok'],
+      datasets: [{
+        data: [29708, 22068, 22302, 19078],
+        backgroundColor: ['#6BA3D4', '#4DB8A8', '#E8729B', '#F4B860'],
+        borderRadius: 6,
+        borderWidth: 0
+      }]
+    },
+    options: { ...chartDefaults, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { font: { size: 11 } } }, y: { grid: { color: 'rgba(128,128,128,0.1)' }, ticks: { font: { size: 11 }, callback: v => v.toLocaleString() } } } }
+  });
+
+  new Chart(document.getElementById('engChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Instagram', 'FB Posts', 'FB Video', 'TikTok'],
+      datasets: [{
+        data: [4.57, 0.60, 0.57, 0.55],
+        backgroundColor: ['#E8729B', '#6BA3D4', '#4DB8A8', '#F4B860'],
+        borderColor: 'white',
+        borderWidth: 2
+      }]
+    },
+    options: { ...chartDefaults, plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 12 } }, tooltip: { callbacks: { label: ctx => ' ' + ctx.parsed.toFixed(2) + '%' } } } }
+  });
+
+  new Chart(document.getElementById('monthChart'), {
+    type: 'line',
+    data: {
+      labels: ['กุมภาพันธ์', 'มีนาคม', 'เมษายน'],
+      datasets: [{
+        label: 'โพสต์ต่อเดือน',
+        data: [3, 67, 55],
+        borderColor: '#6BA3D4',
+        backgroundColor: 'rgba(107, 163, 212, 0.1)',
+        borderWidth: 3,
+        fill: true,
+        tension: 0.4,
+        pointRadius: 6,
+        pointBackgroundColor: '#6BA3D4',
+        pointBorderColor: 'white',
+        pointBorderWidth: 2
+      }]
+    },
+    options: { ...chartDefaults, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { font: { size: 11 } } }, y: { grid: { color: 'rgba(128,128,128,0.1)' }, ticks: { font: { size: 11 } } } } }
+  });
+
+  new Chart(document.getElementById('engComparChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Instagram', 'FB Posts', 'FB Video', 'TikTok'],
+      datasets: [{
+        data: [4.57, 0.60, 0.57, 0.55],
+        backgroundColor: ['#E8729B', '#6BA3D4', '#4DB8A8', '#F4B860'],
+        borderWidth: 0,
+        borderRadius: 4
+      }]
+    },
+    options: { ...chartDefaults, plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' ' + ctx.parsed.y.toFixed(2) + '%' } } }, scales: { x: { grid: { display: false }, ticks: { font: { size: 11 }, autoSkip: false } }, y: { grid: { color: 'rgba(128,128,128,0.1)' }, ticks: { font: { size: 11 }, callback: v => v.toFixed(1)+'%' } } } }
+  });
+
+  new Chart(document.getElementById('fabricChart'), {
+    type: 'bar',
+    data: {
+      labels: ['รีไซเคิล/\nRemeet', 'Lyocell/\nLinen', 'Activewear/\nSport', 'ทั่วไป/อื่นๆ'],
+      datasets: [
+        { label: 'FB Posts', data: [900, 981, 808, 830], backgroundColor: '#6BA3D4', borderRadius: 3, borderWidth: 0 },
+        { label: 'Instagram', data: [1022, 940, 384, 741], backgroundColor: '#E8729B', borderRadius: 3, borderWidth: 0 },
+        { label: 'TikTok', data: [1014, 947, 0, 982], backgroundColor: '#F4B860', borderRadius: 3, borderWidth: 0 }
+      ]
+    },
+    options: { ...chartDefaults, plugins: { legend: { display: true, position: 'top', labels: { font: { size: 11 }, padding: 12 } }, tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + ctx.parsed.y.toLocaleString() } } }, scales: { x: { grid: { display: false }, ticks: { font: { size: 10 }, autoSkip: false, maxRotation: 0 } }, y: { grid: { color: 'rgba(128,128,128,0.1)' }, ticks: { font: { size: 11 }, callback: v => v.toLocaleString() } } } }
+  });
+
+  new Chart(document.getElementById('fabricEngChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Lyocell/Linen', 'รีไซเคิล/Remeet', 'ทั่วไป/อื่นๆ', 'Activewear'],
+      datasets: [{
+        label: 'Avg Engagement (IG)',
+        data: [Math.round(6579/7), Math.round(5111/5), Math.round(7410/10), Math.round(1536/4)],
+        backgroundColor: ['#6BA3D4', '#4DB8A8', '#E8D5F5', '#E8729B'],
+        borderWidth: 0,
+        borderRadius: 4
+      }]
+    },
+    options: { ...chartDefaults, plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' avg engagement: ' + ctx.parsed.y } } }, scales: { x: { grid: { display: false }, ticks: { font: { size: 10 }, autoSkip: false } }, y: { grid: { color: 'rgba(128,128,128,0.1)' }, ticks: { font: { size: 11 } } } } }
+  });
+</script>
+
+</body>
+</html>
